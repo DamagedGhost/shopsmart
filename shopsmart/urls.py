@@ -15,8 +15,12 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 
+# URL patterns para el proyecto, incluyendo la ruta para el panel de administración y las rutas del módulo de inventario.
+# aka endpoints de la API REST para el módulo de inventario.
+# si se agregan más módulos, se pueden incluir sus URLs aquí de manera similar a como se hizo con el módulo de inventario.
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path ('api/', include('inventario.urls')),
 ]

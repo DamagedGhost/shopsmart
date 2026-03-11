@@ -1,3 +1,36 @@
 from django.shortcuts import render
+from rest_framework import status
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from .models import Producto
+from .serializers import ProductoSerializer
 
-# Create your views here.
+# Peticiones REST para productos
+@api_view(['GET'])
+def lista_productos(request):
+    productos = Producto.objects.all()
+    serializer = ProductoSerializer(productos, many=True)
+    return Response(serializer.data)
+
+# Petición REST para crear un nuevo producto
+# Simula la publicación de un evento EDA al crear un producto, lo que podría ser consumido por otros servicios interesados en este evento.
+@api_view(['POST'])
+def create_producto(request):
+    serializer = ProductoSerializer(data=request.data)
+    if serializer.is_valid():
+        serializer.save()
+        
+        # Simulación publicación de evento EDA
+        evento = {
+            "evento": "producto_creado",
+            "data": serializer.data
+        }
+        print(f"[EVENT BROKER] Evento publicado: {evento}")
+        
+        # Respuesta con el producto creado y el evento publicado
+        return Response({
+            "mensaje": "Producto creado exitosamente",
+            "producto": serializer.data,
+            "evento_publicado": evento
+        }, status=status.HTTP_201_CREATED)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
